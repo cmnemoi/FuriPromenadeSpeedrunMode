@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="furi_source_code/**/*.cs" />
+    <Reference Include="BepInEx" HintPath="../lib/BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="../lib/0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="../lib/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="../lib/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="../lib/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="../lib/UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+</Project>
