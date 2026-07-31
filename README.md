@@ -8,10 +8,10 @@ Tested with the latest version of Furi. Use at your own risk.
 
 ## Installation
 
-1. Install [BepInEx 5](https://docs.bepinex.dev/articles/user_guide/installation/index.html) in Furi.
-2. Copy `bin/Release/netstandard2.0/PromenadeSpeedrunMode.dll` to
-   `Furi/BepInEx/plugins/PromenadeSpeedrunMode/`.
-3. Launch the game and check `BepInEx/LogOutput.log`.
+1. Install **BepInEx** into your **Furi** folder (usually  `C:\Program Files (x86)\Steam\steamapps\common\Furi\`). Instructions [here](https://docs.bepinex.dev/articles/user_guide/installation/index.html).
+2. Download `NoStarSkip.dll` from the [GitHub Releases](../../releases) page.
+3. Copy `NoStarSkip.dll` to your Furi folder in a dedicated folder (e.g. `[Furi folder]\BepInEx\plugins\PromenadeSpeedrunMode\`).
+4. Launch the game.
 
 ## License
 
