@@ -71,6 +71,14 @@ A failed read is retried by the next operation. A failed write reported by the f
 
 The mod substitutes local records only while the current game is an Easy/Promenade speedrun. Native behavior remains unchanged in other contexts and difficulties.
 
+### Safe Mode is unavailable during Promenade speedruns
+
+`{#promenade-records::safe-mode-disabled}`
+
+While an Easy/Promenade speedrun is active, Furi's Safe Mode is forced inactive and its option is hidden from the options menu. This disables every Safe Mode command, including god mode, weaken, lock phase, skip phase, and skip fight. Direct attempts to enable player `godMode` are also converted to `false`.
+
+The user's saved `AllowSafeMode` preference is not changed. The option and native Safe Mode behavior remain available in Story, Practice, the main menu, and non-Promenade speedruns. Enemy invincibility, dodge invincibility, and temporary combat invincibility are unaffected.
+
 ## Acceptance criteria
 
 - The canonical boss IDs and order are explicit and stable.
@@ -83,6 +91,9 @@ The mod substitutes local records only while the current game is an Easy/Promena
 - A file containing only an unknown format or section is not overwritten.
 - File-system failures are logged and do not escape through Harmony patches.
 - Medium and Hard speedruns continue to use Furi's native records.
+- Safe Mode remains inactive and its menu option remains hidden during an active Promenade speedrun.
+- Every Safe Mode command is unavailable during that run, and player god mode cannot be enabled directly.
+- The saved Safe Mode preference and behavior outside an active Promenade speedrun remain untouched.
 
 ## Design constraints
 

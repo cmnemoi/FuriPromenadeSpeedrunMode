@@ -53,6 +53,52 @@ internal static class PromenadeRunContext
             && UnitySingleton<GlobalGameManager>.IsAvailable()
             && IsActive(UnitySingleton<GlobalGameManager>.Instance);
     }
+
+    internal static bool IsCurrentGameplayRunActive()
+    {
+        return UnitySingleton<GlobalGameManager>.IsAvailable()
+            && UnitySingleton<GlobalGameManager>.Instance.GlobalGameState != GlobalGameState.MainMenu
+            && IsActive(UnitySingleton<GlobalGameManager>.Instance);
+    }
+}
+
+[HarmonyPatch(typeof(GameManager), nameof(GameManager.IsSafeModeActive), MethodType.Setter)]
+internal static class PromenadeSafeModePatch
+{
+    // @spec promenade-records::safe-mode-disabled
+    private static void Prefix(ref bool value)
+    {
+        value = PromenadeSafeModePolicy.FilterSafeModeActive(
+            value,
+            PromenadeRunContext.IsCurrentGameplayRunActive());
+    }
+}
+
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.godMode), MethodType.Setter)]
+internal static class PromenadeGodModePatch
+{
+    // @spec promenade-records::safe-mode-disabled
+    private static void Prefix(Pawn __instance, ref bool value)
+    {
+        value = PromenadeSafeModePolicy.FilterGodMode(
+            value,
+            __instance.IsPlayer(),
+            PromenadeRunContext.IsCurrentGameplayRunActive());
+    }
+}
+
+[HarmonyPatch(typeof(OptionsMenu), "OnEnable")]
+internal static class PromenadeSafeModeOptionPatch
+{
+    // @spec promenade-records::safe-mode-disabled
+    private static void Postfix(OptionsMenu __instance)
+    {
+        if (__instance._safeModeButton != null)
+        {
+            __instance._safeModeButton.SetActive(PromenadeSafeModePolicy.ShouldShowOption(
+                PromenadeRunContext.IsCurrentGameplayRunActive()));
+        }
+    }
 }
 
 [HarmonyPatch(typeof(ExtraMenu), nameof(ExtraMenu.OpenSpeedrunMenu))]

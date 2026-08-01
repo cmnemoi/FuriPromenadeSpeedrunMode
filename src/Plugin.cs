@@ -10,7 +10,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.cmnemoi.furi.promenadespeedrunmode";
     public const string PluginName = "Promenade Speedrun and Practice Mode";
-    public const string PluginVersion = "1.1.0";
+    public const string PluginVersion = "1.1.1";
 
     internal static ManualLogSource Log { get; private set; } = null!;
     internal static RecordCompletedRun RecordRun { get; private set; } = null!;
