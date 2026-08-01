@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="furi_source_code/**/*.cs" />
+    <Compile Remove="tests/**/*.cs" />
     <Reference Include="BepInEx" HintPath="../lib/BepInEx.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="../lib/0Harmony.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="../lib/Assembly-CSharp.dll" Private="false" />

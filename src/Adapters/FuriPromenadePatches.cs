@@ -1,29 +1,11 @@
-using BepInEx;
-using BepInEx.Logging;
 using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace PromenadeSpeedrunMode;
-
-[BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-public sealed class Plugin : BaseUnityPlugin
-{
-    public const string PluginGuid = "com.cmnemoi.furi.promenadespeedrunmode";
-    public const string PluginName = "Promenade Speedrun and Practice Mode";
-    public const string PluginVersion = "1.0.0";
-
-    internal static ManualLogSource Log { get; private set; } = null!;
-
-    private void Awake()
-    {
-        Log = Logger;
-        new Harmony(PluginGuid).PatchAll();
-        Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
-    }
-}
 
 internal static class PromenadeDifficultyButton
 {
@@ -49,6 +31,27 @@ internal static class PromenadeDifficultyButton
         text.text = text.text.ToUpperInvariant();
         menu._firstSelectable = easyButton;
         return true;
+    }
+}
+
+internal static class PromenadeRunContext
+{
+    internal static bool IsActive(GlobalGameManager manager)
+    {
+        return PromenadeRunActivation.IsActive(
+            manager != null,
+            manager != null && manager.CurrentGameMode == GameMode.Speedrun,
+            manager != null && manager.CurrentGameData != null,
+            manager != null && manager.CurrentGameData != null
+                && manager.CurrentGameData._gameDifficulty == GameDifficulty.Easy);
+    }
+
+    // @spec promenade-records::active-run-only
+    internal static bool IsActive(GameDifficulty difficulty)
+    {
+        return difficulty == GameDifficulty.Easy
+            && UnitySingleton<GlobalGameManager>.IsAvailable()
+            && IsActive(UnitySingleton<GlobalGameManager>.Instance);
     }
 }
 
@@ -109,8 +112,7 @@ internal static class EasySpeedrunLevelOrderPatch
 {
     private static void Prefix(GlobalGameManager __instance, out bool __state)
     {
-        __state = __instance.CurrentGameMode == GameMode.Speedrun
-            && __instance.CurrentGameData._gameDifficulty == GameDifficulty.Easy;
+        __state = PromenadeRunContext.IsActive(__instance);
         if (__state)
             __instance.CurrentGameData._gameDifficulty = GameDifficulty.Medium;
     }
@@ -187,5 +189,55 @@ internal static class EasySpeedrunRankingMenuPatch
             RankingsMenu._openFurierRankings = false;
             RankingsMenu._openOnnamushaRankings = false;
         }
+    }
+}
+
+[HarmonyPatch(typeof(GlobalGameManager), nameof(GlobalGameManager.FinishStory), typeof(GameEnding))]
+internal static class PromenadeFinishStoryPatch
+{
+    // @spec promenade-records::safe-persistence
+    private static void Prefix(GlobalGameManager __instance)
+    {
+        if (!PromenadeRunContext.IsActive(__instance))
+            return;
+
+        try
+        {
+            GameDataInfo game = __instance.CurrentGameData;
+            Plugin.RecordRun.Execute(
+                FuriSpeedrunDataAdapter.ToCharacter(game._onnamusha),
+                FuriSpeedrunDataAdapter.FromFuri(game._currentSpeedrunData));
+        }
+        catch (Exception exception)
+        {
+            Plugin.Log.LogError("Could not record completed Promenade speedrun: " + exception);
+        }
+    }
+}
+
+[HarmonyPatch(typeof(GlobalGameDataInfo), nameof(GlobalGameDataInfo.HasSpeedrunDifficulty))]
+internal static class PromenadeHasSpeedrunPatch
+{
+    private static bool Prefix(GameDifficulty gameDifficulty, bool onnamusha, ref bool __result)
+    {
+        if (!PromenadeRunContext.IsActive(gameDifficulty))
+            return true;
+
+        __result = Plugin.FindBest.Execute(FuriSpeedrunDataAdapter.ToCharacter(onnamusha)) != null;
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(GlobalGameDataInfo), nameof(GlobalGameDataInfo.GetSpeedrun))]
+internal static class PromenadeGetSpeedrunPatch
+{
+    private static bool Prefix(GameDifficulty gameDifficulty, bool onnamusha, ref GlobalSpeedrunData __result)
+    {
+        if (!PromenadeRunContext.IsActive(gameDifficulty))
+            return true;
+
+        PromenadeRun? run = Plugin.FindBest.Execute(FuriSpeedrunDataAdapter.ToCharacter(onnamusha));
+        __result = run == null ? new GlobalSpeedrunData() : FuriSpeedrunDataAdapter.ToFuri(run);
+        return false;
     }
 }

@@ -1,5 +1,17 @@
 [tools]
-dotnet = "latest"
+act = "latest"
+dotnet = "10"
+
+[tasks.test]
+description = "Run the platform-independent unit tests"
+run = "dotnet test tests/PromenadeSpeedrunMode.Tests.csproj --configuration Release"
+
+[tasks.check]
+description = "Run tests and compile the complete plugin with the local Furi DLLs"
+run = '''
+dotnet test tests/PromenadeSpeedrunMode.Tests.csproj --configuration Release
+dotnet build PromenadeSpeedrunMode.csproj --configuration Release
+'''
 
 [tasks.deploy]
 description = "Build the mod and copy it into Furi's BepInEx plugins folder"
